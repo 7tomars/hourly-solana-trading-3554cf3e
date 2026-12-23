@@ -35,6 +35,8 @@ const MOM_LONG = 18; // long momentum lookback, in bars
 const MOM_SHORT = 6; // short momentum lookback, in bars
 const EMA_FAST = 6;
 const EMA_SLOW = 18;
+const EMA_FAST_ALPHA = 2 / (EMA_FAST + 1); // smoothing factor, fast EMA
+const EMA_SLOW_ALPHA = 2 / (EMA_SLOW + 1); // smoothing factor, slow EMA
 const ENTRY_SCORE = 0.015; // score a new symbol must clear to enter
 const EXIT_SCORE = -0.01; // score below which a held symbol is dropped
 const MAX_HELD = 4; // 4 x 25% weight cap = fully invested when strong
@@ -72,10 +74,8 @@ function recordClose(s: SymbolState, close: number): void {
     return;
   }
   s.closes.push(close);
-  const aFast = 2 / (EMA_FAST + 1);
-  const aSlow = 2 / (EMA_SLOW + 1);
-  s.emaFast = aFast * close + (1 - aFast) * s.emaFast;
-  s.emaSlow = aSlow * close + (1 - aSlow) * s.emaSlow;
+  s.emaFast = EMA_FAST_ALPHA * close + (1 - EMA_FAST_ALPHA) * s.emaFast;
+  s.emaSlow = EMA_SLOW_ALPHA * close + (1 - EMA_SLOW_ALPHA) * s.emaSlow;
 }
 
 // Raw closes arrive at wildly different scales per symbol; keep a per-symbol
